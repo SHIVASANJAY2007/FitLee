@@ -1,5 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Trophy, Upload, Calendar, Target, Award, Star, Flame, Play, Brain, Zap, Camera, Video, BarChart3, TrendingUp, Medal, Crown, Gem, Shield, Sword, Heart, Activity, Timer, Users, Globe, Sparkles, Rocket, CloudLightning as Lightning, X, CheckCircle } from 'lucide-react';
+import { Trophy, Upload, Target, Flame, Play, Brain, Zap, Camera, Video, Crown, Gem, Sword, Heart, Activity, Timer, Globe, Rocket, CloudLightning as Lightning, X, CheckCircle } from 'lucide-react';
+import { Stagger, StaggerItem } from './ui/Stagger';
+import { fireRewardConfetti, fireConfetti } from './ui/confetti';
+import { ComboCounter } from './ui/ComboCounter';
+import { RestTimer } from './ui/RestTimer';
+import { TapCounter } from './ui/TapCounter';
+import { BarbellLoader } from './ui/BarbellLoader';
+import { TrophyDraw } from './ui/TrophyDraw';
+import { LevelUpBurst } from './ui/LevelUpBurst';
+import { MagneticButton } from './ui/MagneticButton';
 
 interface IgnitionProps {
   userData: any;
@@ -16,6 +25,7 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
   const [analysisResults, setAnalysisResults] = useState<any>(null);
   const [showNFTPopup, setShowNFTPopup] = useState(false);
   const [nftReward, setNftReward] = useState(0);
+  const [uploadError, setUploadError] = useState('');
   const [realTimeMetrics, setRealTimeMetrics] = useState({
     heartRate: 0,
     calories: 0,
@@ -24,6 +34,11 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
   });
   const [aiCoachFeedback, setAiCoachFeedback] = useState('');
   const [selectedExercise, setSelectedExercise] = useState<any>(null);
+
+  // Engagement state: completion combo, workout-complete celebration
+  const [combo, setCombo] = useState(0);
+  const [workoutComplete, setWorkoutComplete] = useState(false);
+  const [burstTrigger, setBurstTrigger] = useState(0);
 
   const availablePlans = [
     { 
@@ -133,9 +148,19 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
     }
   }, [currentWorkout]);
 
+  // Celebrate with brand confetti when the NFT reward popup appears
+  useEffect(() => {
+    if (showNFTPopup) {
+      fireRewardConfetti();
+    }
+  }, [showNFTPopup]);
+
   const handleStartWorkout = () => {
     setCurrentWorkout(todayWorkout);
     setAiCoachFeedback("AI Coach activated! I'm analyzing your movement patterns and will provide real-time feedback.");
+    setCombo(0);
+    setWorkoutComplete(false);
+    setSelectedExercise(null);
   };
 
   const toggleExerciseComplete = (index: number) => {
@@ -150,9 +175,28 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
         const xpGained = Math.floor(Math.random() * 50) + 25;
         const rewards = Math.floor(Math.random() * 5) + 1;
         onNFTReward(rewards);
+        // Small side-burst for each exercise completed
+        fireConfetti({ particleCount: 40, spread: 55, startVelocity: 24, origin: { x: 0.5, y: 0.8 } });
+        setCombo((c) => c + 1);
         setAiCoachFeedback(`Excellent form! +${xpGained} XP earned and +${rewards} NFT rewards! Your neural patterns show optimal muscle activation.`);
+
+        // Full-workout celebration: all exercises done
+        if (updated.exercises.every((e: any) => e.completed)) {
+          setWorkoutComplete(true);
+          setBurstTrigger((t) => t + 1);
+          fireRewardConfetti();
+          setAiCoachFeedback('WORKOUT COMPLETE! Legendary session — every rep earned. Take a well-deserved recovery day, champion.');
+        }
       }
     }
+  };
+
+  // Parse a reps spec like "6-8" or "12-15" into a tap-counter target
+  const parseRepTarget = (reps: string): number => {
+    const match = reps.match(/(\d+)\s*-\s*(\d+)/);
+    if (match) return parseInt(match[2], 10);
+    const single = reps.match(/(\d+)/);
+    return single ? parseInt(single[1], 10) : 10;
   };
 
   const getDifficultyColor = (difficulty: string) => {
@@ -167,25 +211,27 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
 
   const handleVideoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    event.target.value = ''; // allow re-selecting the same file
+    setUploadError('');
     if (file) {
       const allowedTypes = ['video/mp4', 'video/mov', 'video/avi', 'video/quicktime'];
       if (!allowedTypes.includes(file.type)) {
-        alert('Please upload a valid video file (MP4, MOV, or AVI)');
+        setUploadError('Please upload a valid video file (MP4, MOV, or AVI)');
         return;
       }
       
       const maxSize = 100 * 1024 * 1024;
       if (file.size > maxSize) {
-        alert('File size must be less than 100MB');
+        setUploadError('File size must be less than 100MB');
         return;
       }
       
       setUploadedVideo(file);
-      processVideoUpload(file);
+      processVideoUpload();
     }
   };
 
-  const processVideoUpload = async (file: File) => {
+  const processVideoUpload = async () => {
     setIsUploading(true);
     setUploadProgress(0);
     
@@ -235,7 +281,7 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
       
     } catch (error) {
       console.error('Upload error:', error);
-      alert('Error uploading video. Please try again.');
+      setUploadError('Error uploading video. Please try again.');
     } finally {
       setIsUploading(false);
       setTimeout(() => {
@@ -249,12 +295,13 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
     setIsUploading(false);
     setUploadProgress(0);
     setAnalysisResults(null);
+    setUploadError('');
   };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="text-center mb-12">
-        <h1 className="text-5xl font-bold mb-4 bg-gradient-hero bg-clip-text text-transparent">
+        <h1 className="display-lg text-6xl md:text-7xl text-foreground mb-4">
           Ignition Elite
         </h1>
         <p className="text-xl text-muted-foreground">
@@ -278,19 +325,20 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
 
       <div className="grid lg:grid-cols-3 gap-8">
         {/* AI Training Plans */}
-        <div className="bg-glass backdrop-blur-sm border border-glass rounded-2xl p-6 shadow-secondary">
-          <h3 className="text-xl font-semibold mb-4 text-secondary flex items-center">
+        <div className="bg-card border border-border p-6">
+          <h3 className="text-xl mb-4 text-foreground flex items-center">
             <Brain className="w-5 h-5 mr-2" />
             AI Training Plans
           </h3>
-          <div className="space-y-3">
+          <Stagger className="space-y-3" stagger={0.06}>
             {availablePlans.map((plan) => (
+              <StaggerItem key={plan.id}>
               <button
                 key={plan.id}
                 onClick={() => setSelectedPlan(plan.id)}
-                className={`w-full p-4 rounded-lg border-2 transition-all duration-300 text-left relative overflow-hidden ${
+                className={`w-full p-4 border-2 transition-colors duration-200 text-left relative ${
                   selectedPlan === plan.id
-                    ? 'border-secondary bg-secondary/10 shadow-secondary'
+                    ? 'border-secondary bg-secondary/10'
                     : 'border-border hover:border-secondary/50 hover:bg-secondary/5'
                 }`}
               >
@@ -315,25 +363,26 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
                   ))}
                 </div>
               </button>
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         </div>
 
         {/* Main Workout Area */}
         <div className="lg:col-span-2">
-          <div className="bg-glass backdrop-blur-sm border border-glass rounded-2xl p-8 shadow-accent">
+          <div className="bg-card border border-border p-8">
             {!currentWorkout ? (
               <div className="text-center py-12">
                 <div className="relative mb-8">
-                  <Play className="w-20 h-20 text-accent mx-auto animate-pulse" />
-                  <div className="absolute -top-2 -right-2 w-8 h-8 bg-gradient-primary rounded-full flex items-center justify-center">
+                  <Play className="w-20 h-20 text-accent mx-auto" />
+                  <div className="absolute -top-2 -right-2 w-8 h-8 bg-primary flex items-center justify-center">
                     <Zap className="w-4 h-4 text-primary-foreground" />
                   </div>
                 </div>
-                <h3 className="text-3xl font-semibold mb-4 text-accent">Ready for Elite Training?</h3>
+                <h3 className="text-3xl mb-4 text-foreground">Ready for Elite Training?</h3>
                 <p className="text-muted-foreground mb-8">AI-powered workout with real-time coaching and biometric analysis</p>
                 
-                <div className="bg-gradient-to-br from-card/50 to-muted/50 rounded-xl p-6 mb-8 border border-border">
+                <div className="bg-background border border-border p-6 mb-8">
                   <div className="flex items-center justify-between mb-4">
                     <h4 className="text-xl font-semibold text-foreground">{todayWorkout.name}</h4>
                     <span className={`px-3 py-1 rounded-full text-sm border ${getDifficultyColor(todayWorkout.difficulty)}`}>
@@ -364,10 +413,10 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
                 </div>
 
                 <div className="flex justify-center space-x-4">
-                  <button
+                  <MagneticButton
                     onClick={handleStartWorkout}
                     disabled={!selectedPlan}
-                    className="px-8 py-4 bg-gradient-primary rounded-xl font-semibold text-lg transition-all duration-300 hover:shadow-primary disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105"
+                    className="px-8 py-4 bg-primary text-primary-foreground font-bold uppercase tracking-wide text-lg transition-colors duration-200 hover:bg-primary-glow shadow-primary disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {selectedPlan ? (
                       <span className="flex items-center space-x-2">
@@ -377,11 +426,11 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
                     ) : (
                       'Select AI Plan First'
                     )}
-                  </button>
+                  </MagneticButton>
                   
                   <button
                     onClick={() => setShowVideoUpload(true)}
-                    className="px-8 py-4 bg-gradient-secondary rounded-xl font-semibold text-lg transition-all duration-300 hover:shadow-secondary transform hover:scale-105"
+                    className="px-8 py-4 bg-secondary text-primary-foreground font-bold uppercase tracking-wide text-lg transition-colors duration-200 hover:bg-secondary-glow"
                   >
                     <span className="flex items-center space-x-2">
                       <Video className="w-5 h-5" />
@@ -429,7 +478,7 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
                 </div>
 
                 {aiCoachFeedback && (
-                  <div className="mb-6 p-4 bg-gradient-to-r from-accent/10 to-secondary/10 border border-accent/30 rounded-lg">
+                  <div className="mb-6 p-4 bg-accent/10 border-2 border-accent/40">
                     <div className="flex items-start space-x-3">
                       <Brain className="w-6 h-6 text-accent mt-1" />
                       <div>
@@ -440,15 +489,24 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
                   </div>
                 )}
 
-                <div className="space-y-4">
+                {/* Combo meter while training */}
+                <div className="mb-6 flex items-center justify-between">
+                  <ComboCounter combo={combo} eliteThreshold={4} />
+                  <span className="text-sm text-muted-foreground uppercase tracking-wide">
+                    {currentWorkout.exercises.filter((e: any) => e.completed).length}/{currentWorkout.exercises.length} complete
+                  </span>
+                </div>
+
+                <Stagger className="space-y-4" stagger={0.07}>
                   {currentWorkout.exercises.map((exercise: any, index: number) => (
+                    <StaggerItem key={index}>
                     <div
                       key={index}
-                      className={`p-6 rounded-xl border-2 transition-all duration-300 cursor-pointer ${
+                      className={`p-6 border-2 transition-colors duration-200 cursor-pointer ${
                         exercise.completed
-                          ? 'border-primary bg-gradient-to-r from-primary/10 to-primary-glow/10 shadow-primary'
+                          ? 'border-primary bg-primary/10'
                           : selectedExercise === index
-                          ? 'border-accent bg-gradient-to-r from-accent/10 to-accent-glow/10 shadow-accent'
+                          ? 'border-accent bg-accent/10'
                           : 'border-border hover:border-accent/50 hover:bg-accent/5'
                       }`}
                       onClick={() => setSelectedExercise(selectedExercise === index ? null : index)}
@@ -478,20 +536,38 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
                             </div>
                           </div>
                           {selectedExercise === index && (
-                            <div className="mt-4 p-3 bg-muted/30 rounded-lg">
-                              <div className="flex items-start space-x-2">
+                            <div
+                              className="mt-4 p-4 bg-muted/30 rounded-lg"
+                              // Keep the panel open: the card's own onClick collapses
+                              // the expanded area, which would unmount the rest
+                              // timer and rep counter on every tap.
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <div className="flex items-start space-x-2 mb-4">
                                 <Brain className="w-4 h-4 text-accent mt-1" />
                                 <p className="text-sm text-foreground">{exercise.aiTips}</p>
                               </div>
+                              <div className="grid md:grid-cols-2 gap-6 items-start">
+                                {/* Rest timer between sets (anime.js countdown) */}
+                                <div>
+                                  <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Set Rest Timer</div>
+                                  <RestTimer seconds={exercise.restTime} autoStart />
+                                </div>
+                                {/* Tap-to-count reps — engagement rep counter */}
+                                <div>
+                                  <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Rep Counter</div>
+                                  <TapCounter target={parseRepTarget(exercise.reps)} label="TAP A REP" />
+                                </div>
+                              </div>
                               {exercise.formScore > 0 && (
-                                <div className="mt-3">
+                                <div className="mt-4">
                                   <div className="flex items-center justify-between mb-1">
                                     <span className="text-sm text-muted-foreground">Form Score</span>
                                     <span className="text-sm font-semibold text-primary">{exercise.formScore}%</span>
                                   </div>
                                   <div className="w-full bg-muted rounded-full h-2">
                                     <div 
-                                      className="bg-gradient-primary h-2 rounded-full transition-all duration-500"
+                                      className="bg-primary h-2 transition-all duration-500"
                                       style={{ width: `${exercise.formScore}%` }}
                                     ></div>
                                   </div>
@@ -505,9 +581,9 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
                             e.stopPropagation();
                             toggleExerciseComplete(index);
                           }}
-                          className={`w-12 h-12 rounded-full border-2 transition-all duration-300 flex items-center justify-center ${
+                          className={`w-12 h-12 rounded-full border-2 transition-colors duration-200 flex items-center justify-center ${
                             exercise.completed
-                              ? 'border-primary bg-primary/20 text-primary shadow-primary'
+                              ? 'border-primary bg-primary text-primary-foreground'
                               : 'border-muted hover:border-accent text-muted hover:text-accent hover:bg-accent/10'
                           }`}
                         >
@@ -515,24 +591,34 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
                         </button>
                       </div>
                     </div>
+                    </StaggerItem>
                   ))}
-                </div>
+                </Stagger>
 
-                <div className="mt-8 p-6 bg-gradient-to-r from-card/30 to-muted/30 rounded-xl border border-border">
+                <div className="mt-8 p-6 bg-background border border-border">
                   <div className="flex items-center justify-between mb-4">
                     <span className="text-lg font-semibold text-foreground">Elite Progress</span>
                     <span className="text-muted-foreground">
                       {currentWorkout.exercises.filter((e: any) => e.completed).length}/{currentWorkout.exercises.length} completed
                     </span>
                   </div>
-                  <div className="w-full bg-muted rounded-full h-4 overflow-hidden">
+                  <div className="w-full bg-muted h-4 overflow-hidden">
                     <div 
-                      className="bg-gradient-hero h-4 rounded-full transition-all duration-500 shadow-glow"
+                      className="bg-primary h-4 transition-all duration-500"
                       style={{ 
                         width: `${(currentWorkout.exercises.filter((e: any) => e.completed).length / currentWorkout.exercises.length) * 100}%` 
                       }}
                     ></div>
                   </div>
+                  {/* Workout-complete celebration overlay */}
+                  {workoutComplete && (
+                    <div className="relative mt-6 p-6 bg-elite-gold/10 border-2 border-elite-gold text-center overflow-hidden">
+                      <LevelUpBurst trigger={burstTrigger} color="#FBBF24" className="inset-0" />
+                      <TrophyDraw size={120} color="#FBBF24" className="mx-auto mb-2" />
+                      <h4 className="display-lg text-3xl text-elite-gold">Workout Complete</h4>
+                      <p className="text-sm text-muted-foreground mt-1">Elite session logged. Your streak grows.</p>
+                    </div>
+                  )}
                   <div className="mt-4 grid grid-cols-4 gap-4 text-center">
                     <div>
                       <div className="text-lg font-bold text-accent">{realTimeMetrics.calories}</div>
@@ -562,11 +648,11 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
 
       {/* Video Upload Modal */}
       {showVideoUpload && (
-        <div className="fixed inset-0 bg-background/90 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-glass backdrop-blur-sm border border-glass rounded-2xl p-8 max-w-lg w-full shadow-elite">
+        <div className="fixed inset-0 bg-background/90 flex items-center justify-center z-50 p-4">
+          <div className="bg-card border border-border p-8 max-w-lg w-full shadow-elite">
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-2xl font-semibold text-secondary flex items-center">
-                <Camera className="w-6 h-6 mr-2" />
+              <h3 className="text-2xl text-foreground flex items-center">
+                <Camera className="w-6 h-6 mr-2 text-secondary" />
                 AI Form Analysis
               </h3>
               <button
@@ -577,6 +663,12 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
               </button>
             </div>
             
+            {uploadError && (
+              <div className="p-3 mb-4 rounded-lg bg-destructive/10 border border-destructive/40 text-destructive text-sm">
+                {uploadError}
+              </div>
+            )}
+
             {!uploadedVideo && !isUploading ? (
               <>
                 <p className="text-muted-foreground mb-6">Upload your workout video for advanced AI form analysis and earn NFT rewards!</p>
@@ -610,27 +702,30 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
                 )}
                 
                 {isUploading && (
-                  <div className="mb-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-foreground">
+                  <div className="mb-4 p-4 bg-background border border-border">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-foreground font-semibold">
                         {uploadProgress < 100 ? 'Uploading & Analyzing...' : 'Analysis Complete!'}
                       </span>
-                      <span className="text-secondary font-semibold">{Math.round(uploadProgress)}%</span>
+                      <span className="text-secondary font-semibold tabular-nums">{Math.round(uploadProgress)}%</span>
                     </div>
-                    <div className="w-full bg-muted rounded-full h-3 overflow-hidden">
+                    <div className="w-full bg-muted h-3 overflow-hidden mb-4">
                       <div 
-                        className="bg-gradient-secondary h-3 rounded-full transition-all duration-300"
+                        className="bg-secondary h-3 transition-all duration-300"
                         style={{ width: `${uploadProgress}%` }}
                       ></div>
                     </div>
                     {uploadProgress < 100 && (
-                      <p className="text-sm text-muted-foreground mt-2">AI is analyzing your form and movement patterns...</p>
+                      <>
+                        <BarbellLoader label="Analyzing form" width={200} compact className="mb-3" />
+                        <p className="text-sm text-muted-foreground text-center">AI is analyzing your form and movement patterns...</p>
+                      </>
                     )}
                   </div>
                 )}
                 
                 {analysisResults && (
-                  <div className="bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/30 rounded-lg p-4 mb-4">
+                  <div className="bg-primary/10 border-2 border-primary/40 p-4 mb-4">
                     <h4 className="font-semibold text-primary mb-3 flex items-center">
                       <Trophy className="w-5 h-5 mr-2" />
                       Analysis Results
@@ -652,7 +747,7 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
                       <strong>Estimated Weight:</strong> {analysisResults.estimated_weight}
                     </div>
                     {analysisResults.nft_eligible && (
-                      <div className="bg-elite-gold/20 border border-elite-gold/50 rounded-lg p-3">
+                      <div className="bg-elite-gold/10 border-2 border-elite-gold/40 p-3">
                         <div className="flex items-center space-x-2">
                           <Gem className="w-5 h-5 text-elite-gold" />
                           <span className="text-elite-gold font-semibold">NFT Reward Unlocked!</span>
@@ -685,7 +780,7 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
               {!analysisResults && !isUploading && (
                 <button 
                   onClick={resetVideoUpload}
-                  className="flex-1 px-4 py-3 bg-gradient-secondary rounded-lg hover:shadow-secondary transition-all duration-300"
+                  className="flex-1 px-4 py-3 bg-secondary text-primary-foreground font-semibold transition-colors duration-200 hover:bg-secondary-glow"
                 >
                   Upload Another
                 </button>
@@ -697,21 +792,22 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
 
       {/* NFT Reward Popup */}
       {showNFTPopup && (
-        <div className="fixed inset-0 bg-background/90 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-glass backdrop-blur-sm border border-glass rounded-2xl p-8 max-w-md w-full shadow-elite text-center">
+        <div className="fixed inset-0 bg-background/90 flex items-center justify-center z-50 p-4">
+          <div className="bg-card border-2 border-elite-gold p-8 max-w-md w-full shadow-elite text-center relative overflow-hidden">
             <div className="mb-6">
-              <div className="w-20 h-20 bg-gradient-nft rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
-                <Gem className="w-10 h-10 text-elite-gold" />
+              <TrophyDraw size={110} color="#FBBF24" className="mx-auto mb-3" />
+              <div className="w-20 h-20 bg-elite-gold flex items-center justify-center mx-auto mb-4">
+                <Gem className="w-10 h-10 text-primary-foreground" />
               </div>
-              <h3 className="text-2xl font-bold text-elite-gold mb-2">NFT Reward Earned!</h3>
+              <h3 className="text-2xl text-elite-gold mb-2">NFT Reward Earned!</h3>
               <p className="text-lg text-muted-foreground">
                 You've earned <span className="text-elite-gold font-bold">{nftReward} NFT rewards</span> for your excellent form!
               </p>
             </div>
             
-            <div className="bg-gradient-to-br from-elite-gold/10 to-accent/10 border border-elite-gold/30 rounded-lg p-4 mb-6">
+            <div className="bg-elite-gold/10 border-2 border-elite-gold/30 p-4 mb-6">
               <div className="flex items-center justify-center space-x-2 mb-2">
-                <CheckCircle className="w-5 h-5 text-primary" />
+                <CheckCircle className="w-5 h-5 text-accent" />
                 <span className="text-foreground font-semibold">Perfect Form Warrior</span>
               </div>
               <p className="text-sm text-muted-foreground">
@@ -721,7 +817,7 @@ const Ignition = ({ userData, onNFTReward }: IgnitionProps) => {
 
             <button
               onClick={() => setShowNFTPopup(false)}
-              className="w-full px-6 py-3 bg-gradient-primary rounded-lg hover:shadow-primary transition-all duration-300 font-semibold"
+              className="w-full px-6 py-3 bg-primary text-primary-foreground font-bold uppercase tracking-wide transition-colors duration-200 hover:bg-primary-glow shadow-primary"
             >
               Awesome!
             </button>

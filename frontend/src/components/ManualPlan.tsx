@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import { Target, Dumbbell, Home, Calendar, ChefHat, Download } from 'lucide-react';
 import jsPDF from 'jspdf';
+import { TextReveal } from './ui/TextReveal';
+import { BlurFade } from './ui/BlurFade';
+import { Stagger, StaggerItem } from './ui/Stagger';
+import { BarbellLoader } from './ui/BarbellLoader';
+import { Skeleton } from './ui/Skeleton';
 
 
 const exerciseGifs: Record<string, string> = {
@@ -34,32 +39,34 @@ const exerciseGifs: Record<string, string> = {
 };
 
 
+// NOTE: order matters — more specific names must be checked before the
+// generic ones they contain (e.g. 'Romanian Deadlifts' before 'Deadlifts').
 const getBaseExerciseName = (exerciseString: string): string => {
-  if (exerciseString.includes('Bench Press')) return 'Bench Press';
   if (exerciseString.includes('Incline Dumbbell Press')) return 'Incline Dumbbell Press';
-  if (exerciseString.includes('Tricep Dips')) return 'Tricep Dips';
   if (exerciseString.includes('Close-Grip Bench Press')) return 'Close-Grip Bench Press';
+  if (exerciseString.includes('Bench Press')) return 'Bench Press';
+  if (exerciseString.includes('Tricep Dips')) return 'Tricep Dips';
+  if (exerciseString.includes('Romanian Deadlifts')) return 'Romanian Deadlifts';
   if (exerciseString.includes('Deadlifts')) return 'Deadlifts';
   if (exerciseString.includes('Pull-ups')) return 'Pull-ups';
   if (exerciseString.includes('Barbell Rows')) return 'Barbell Rows';
   if (exerciseString.includes('Bicep Curls')) return 'Bicep Curls';
+  if (exerciseString.includes('Bodyweight Squats')) return 'Bodyweight Squats';
+  if (exerciseString.includes('Jump Squats')) return 'Jump Squats';
   if (exerciseString.includes('Squats')) return 'Squats';
-  if (exerciseString.includes('Romanian Deadlifts')) return 'Romanian Deadlifts';
   if (exerciseString.includes('Leg Press')) return 'Leg Press';
   if (exerciseString.includes('Calf Raises')) return 'Calf Raises';
   if (exerciseString.includes('Overhead Press')) return 'Overhead Press';
   if (exerciseString.includes('Lateral Raises')) return 'Lateral Raises';
   if (exerciseString.includes('Rear Delt Flyes')) return 'Rear Delt Flyes';
-  if (exerciseString.includes('Plank')) return 'Plank';
-  if (exerciseString.includes('Push-ups')) return 'Push-ups';
-  if (exerciseString.includes('Pike Push-ups')) return 'Pike Push-ups';
   if (exerciseString.includes('Plank to Push-up')) return 'Plank to Push-up';
-  if (exerciseString.includes('Bodyweight Squats')) return 'Bodyweight Squats';
+  if (exerciseString.includes('Pike Push-ups')) return 'Pike Push-ups';
+  if (exerciseString.includes('Push-ups')) return 'Push-ups';
+  if (exerciseString.includes('Plank')) return 'Plank';
   if (exerciseString.includes('Lunges')) return 'Lunges';
   if (exerciseString.includes('Single-leg Glute Bridges')) return 'Single-leg Glute Bridges';
   if (exerciseString.includes('Burpees')) return 'Burpees';
   if (exerciseString.includes('Mountain Climbers')) return 'Mountain Climbers';
-  if (exerciseString.includes('Jump Squats')) return 'Jump Squats';
   if (exerciseString.includes('Russian Twists')) return 'Russian Twists';
   if (exerciseString.includes('Leg Raises')) return 'Leg Raises';
   return '';
@@ -103,10 +110,7 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
   };
 
   const generatePlan = () => {
-    if (!isLoggedIn) {
-      alert('Please log in to generate a plan!');
-      return;
-    }
+    if (!isLoggedIn) return;
 
     setIsGenerating(true);
     
@@ -170,7 +174,12 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
     const numDays = parseInt(data.workoutDays, 10);
     const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-    const fullPlan = plans[goal]?.[equipment]?.[experience] || plans.bulking.gym.beginner;
+    // Choose the best available plan while preserving the user's goal and
+    // equipment: unknown experience level falls back to intermediate, then
+    // beginner; unknown equipment/combination falls back within the same goal.
+    const byGoal = plans[goal] || plans.bulking;
+    const byEquipment = byGoal[equipment] || byGoal.gym || plans.bulking.gym;
+    const fullPlan = byEquipment[experience] || byEquipment.intermediate || byEquipment.beginner;
 
     const slicedPlan: WorkoutDay[] = [];
     for (let i = 0; i < numDays; i++) {
@@ -303,7 +312,7 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
       
       // Title
       pdf.setFontSize(24);
-      pdf.setTextColor(0, 150, 200);
+      pdf.setTextColor(249, 115, 22);
       pdf.text('FIT-LEE Personal Training Plan', pageWidth / 2, yPosition, { align: 'center' });
       yPosition += 15;
       
@@ -323,14 +332,14 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
       pdf.text('Workout Plan', 20, yPosition);
       yPosition += 10;
       
-      generatedPlan.workout.forEach((day: WorkoutDay, index: number) => {
+      generatedPlan.workout.forEach((day: WorkoutDay) => {
         if (yPosition > pageHeight - 40) {
           pdf.addPage();
           yPosition = 20;
         }
         
         pdf.setFontSize(14);
-        pdf.setTextColor(0, 100, 200);
+        pdf.setTextColor(249, 115, 22);
         pdf.text(`${day.day} - ${day.focus}`, 20, yPosition);
         yPosition += 8;
         
@@ -360,7 +369,7 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
       
     
       pdf.setFontSize(14);
-      pdf.setTextColor(0, 100, 200);
+      pdf.setTextColor(249, 115, 22);
       pdf.text('Daily Targets', 20, yPosition);
       yPosition += 8;
       
@@ -379,7 +388,7 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
       
       
       pdf.setFontSize(14);
-      pdf.setTextColor(0, 100, 200);
+      pdf.setTextColor(249, 115, 22);
       pdf.text('Meal Plan', 20, yPosition);
       yPosition += 8;
       
@@ -452,22 +461,24 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 to-black py-8">
+    <div className="min-h-screen bg-background py-8">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold mb-4">
-            <span className="bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
-              FIT-LEE AI Trainer
-            </span>
-          </h1>
-          <p className="text-xl text-gray-400">
-            AI-powered personalized workout and nutrition plans with exercise demonstrations
-          </p>
+          <TextReveal
+            as="h1"
+            text="FIT-LEE AI Trainer"
+            className="display-lg text-5xl md:text-6xl text-foreground mb-4"
+          />
+          <BlurFade delay={0.2}>
+            <p className="text-xl text-gray-400">
+              AI-powered personalized workout and nutrition plans with exercise demonstrations
+            </p>
+          </BlurFade>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-8">
-          <div className="bg-gray-800/30 backdrop-blur-sm border border-cyan-500/20 rounded-2xl p-8">
-            <h2 className="text-2xl font-semibold mb-6 text-cyan-400">Plan Configuration</h2>
+          <BlurFade className="bg-card border border-border p-8">
+            <h2 className="text-3xl mb-6 text-foreground">Plan Configuration</h2>
             
             <div className="space-y-6">
               <div>
@@ -484,11 +495,11 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
                         onClick={() => handleInputChange('goal', option.value)}
                         className={`p-4 rounded-lg border-2 transition-all duration-300 ${
                           formData.goal === option.value
-                            ? 'border-cyan-400 bg-cyan-500/10'
-                            : 'border-gray-600 hover:border-cyan-500/50'
+                            ? 'border-primary bg-primary/10'
+                            : 'border-gray-600 hover:border-primary/50'
                         }`}
                       >
-                        <Icon className="w-6 h-6 mx-auto mb-2 text-cyan-400" />
+                        <Icon className="w-6 h-6 mx-auto mb-2 text-primary" />
                         <span className="text-sm text-gray-300">{option.label}</span>
                       </button>
                     );
@@ -510,11 +521,11 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
                         onClick={() => handleInputChange('equipment', option.value)}
                         className={`p-4 rounded-lg border-2 transition-all duration-300 ${
                           formData.equipment === option.value
-                            ? 'border-purple-400 bg-purple-500/10'
-                            : 'border-gray-600 hover:border-purple-500/50'
+                            ? 'border-accent bg-accent/10'
+                            : 'border-gray-600 hover:border-accent/50'
                         }`}
                       >
-                        <Icon className="w-6 h-6 mx-auto mb-2 text-purple-400" />
+                        <Icon className="w-6 h-6 mx-auto mb-2 text-secondary" />
                         <span className="text-sm text-gray-300">{option.label}</span>
                       </button>
                     );
@@ -527,7 +538,7 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
                 <select
                   value={formData.experience}
                   onChange={(e) => handleInputChange('experience', e.target.value)}
-                  className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-gray-200 focus:outline-none focus:border-cyan-400"
+                  className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-gray-200 focus:outline-none focus:border-primary"
                 >
                   <option value="">Select Experience</option>
                   <option value="beginner">Beginner (0-1 year)</option>
@@ -541,7 +552,7 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
                 <select
                   value={formData.workoutDays}
                   onChange={(e) => handleInputChange('workoutDays', e.target.value)}
-                  className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-gray-200 focus:outline-none focus:border-cyan-400"
+                  className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-gray-200 focus:outline-none focus:border-primary"
                 >
                   <option value="">Select Days</option>
                   <option value="3">3 Days</option>
@@ -556,19 +567,19 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
                 <select
                   value={formData.dietPreference}
                   onChange={(e) => handleInputChange('dietPreference', e.target.value)}
-                  className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-gray-200 focus:outline-none focus:border-cyan-400"
+                  className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-gray-200 focus:outline-none focus:border-primary"
                 >
                   <option value="">Select Preference</option>
                   <option value="non-vegetarian">Non-Vegetarian</option>
                   <option value="vegetarian">Vegetarian</option>
-                  <option value="ketogenic">Vegan</option>
+                  <option value="ketogenic">Ketogenic</option>
                 </select>
               </div>
 
               <button
                 onClick={generatePlan}
-                disabled={!isLoggedIn || isGenerating || !formData.goal || !formData.equipment || !formData.experience}
-                className="w-full py-4 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-lg font-semibold transition-all duration-300 hover:from-cyan-400 hover:to-purple-500 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-cyan-500/25"
+                disabled={!isLoggedIn || isGenerating || !formData.goal || !formData.equipment || !formData.experience || !formData.workoutDays || !formData.dietPreference}
+                className="w-full py-4 bg-primary text-primary-foreground font-bold uppercase tracking-wide transition-colors duration-200 hover:bg-primary-glow shadow-primary disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isGenerating ? (
                   <div className="flex items-center justify-center space-x-2">
@@ -580,26 +591,33 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
                 )}
               </button>
             </div>
-          </div>
+          </BlurFade>
 
-          <div className="bg-gray-800/30 backdrop-blur-sm border border-purple-500/20 rounded-2xl p-8">
-            <h2 className="text-2xl font-semibold mb-6 text-purple-400">Your Personalized Plan</h2>
+          <BlurFade delay={0.1} className="bg-card border border-border p-8">
+            <h2 className="text-3xl mb-6 text-foreground">Your Personalized Plan</h2>
             
             {!generatedPlan ? (
-              <div className="text-center py-12">
-                <Calendar className="w-16 h-16 text-gray-500 mx-auto mb-4" />
-                <p className="text-gray-400">Fill out the form and generate your personalized plan</p>
-              </div>
+              isGenerating ? (
+                <div className="py-10">
+                  <BarbellLoader label="Building your plan" width={260} className="mb-8" />
+                  <Skeleton rows={3} />
+                </div>
+              ) : (
+                <div className="text-center py-12">
+                  <Calendar className="w-16 h-16 text-gray-500 mx-auto mb-4" />
+                  <p className="text-gray-400">Fill out the form and generate your personalized plan</p>
+                </div>
+              )
             ) : (
               <div className="space-y-8">
                 <div>
-                  <h3 className="text-xl font-semibold mb-4 text-cyan-400 flex items-center">
+                  <h3 className="text-2xl mb-4 text-primary flex items-center">
                     <Dumbbell className="w-5 h-5 mr-2" />
                     Workout Plan
                   </h3>
-                  <div className="space-y-4 max-h-96 overflow-y-auto">
+                  <Stagger className="space-y-4 max-h-96 overflow-y-auto" stagger={0.06}>
                     {generatedPlan.workout.map((day: WorkoutDay, index: number) => (
-                      <div key={index} className="bg-gray-700/30 rounded-lg p-4">
+                      <StaggerItem key={index} className="bg-gray-700/30 rounded-lg p-4">
                         <h4 className="font-semibold text-gray-200 mb-3">{day.day} - {day.focus}</h4>
                         <div className="space-y-3">
                           {day.exercises.map((exercise: Exercise, exerciseIndex: number) => (
@@ -618,13 +636,13 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
                             </div>
                           ))}
                         </div>
-                      </div>
+                      </StaggerItem>
                     ))}
-                  </div>
+                  </Stagger>
                 </div>
 
                 <div>
-                  <h3 className="text-xl font-semibold mb-4 text-purple-400 flex items-center">
+                  <h3 className="text-2xl mb-4 text-accent flex items-center">
                     <ChefHat className="w-5 h-5 mr-2" />
                     Nutrition Plan
                   </h3>
@@ -687,10 +705,10 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
                   </div>
                 </div>
 
-                <button 
+                <button
                   onClick={downloadPDF}
                   disabled={isDownloading}
-                  className="w-full py-3 bg-gradient-to-r from-purple-500 to-pink-600 rounded-lg font-semibold transition-all duration-300 hover:from-purple-400 hover:to-pink-500 shadow-lg shadow-purple-500/25 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full py-3 bg-primary text-primary-foreground font-bold uppercase tracking-wide transition-colors duration-200 hover:bg-primary-glow shadow-primary flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isDownloading ? (
                     <>
@@ -706,7 +724,7 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
                 </button>
               </div>
             )}
-          </div>
+          </BlurFade>
         </div>
 
         {!isLoggedIn && (

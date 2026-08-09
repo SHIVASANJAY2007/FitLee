@@ -1,10 +1,19 @@
-import React, { useState } from 'react';
-import { X, Eye, EyeOff, Mail, Lock, User } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Eye, EyeOff, Mail, Lock, User, AlertCircle } from 'lucide-react';
+import { API_BASE } from '../api';
+
+interface AuthUser {
+  id?: string;
+  _id?: string;
+  name?: string;
+  username?: string;
+  email?: string;
+}
 
 interface AuthModalProps {
   mode: 'login' | 'signup';
   onClose: () => void;
-  onSuccess: (userData: any) => void;
+  onSuccess: (data: { token: string; user?: AuthUser }) => void;
   onSwitchMode: (mode: 'login' | 'signup') => void;
 }
 
@@ -17,53 +26,60 @@ const AuthModal = ({ mode, onClose, onSuccess, onSwitchMode }: AuthModalProps) =
   });
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  // Reset the form when switching between login and signup
+  useEffect(() => {
+    setFormData({ name: '', email: '', password: '', confirmPassword: '' });
+    setError('');
+  }, [mode]);
 
   const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  setIsLoading(true);
+    e.preventDefault();
+    setError('');
 
-  if (mode === 'signup') {
-    if (formData.password !== formData.confirmPassword) {
-      alert('Passwords do not match!');
-      setIsLoading(false);
-      return;
+    if (mode === 'signup') {
+      if (formData.password !== formData.confirmPassword) {
+        setError('Passwords do not match!');
+        return;
+      }
+      if (formData.password.length < 6) {
+        setError('Password must be at least 6 characters!');
+        return;
+      }
     }
-    if (formData.password.length < 6) {
-      alert('Password must be at least 6 characters!');
+
+    setIsLoading(true);
+
+    try {
+      const res = await fetch(`${API_BASE}/${mode}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          password: formData.password
+        })
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) throw new Error(data.message || 'Something went wrong. Please try again.');
+
+      onSuccess(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+    } finally {
       setIsLoading(false);
-      return;
     }
-  }
-
-  try {
-    const res = await fetch(`http://localhost:5000/api/${mode}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: formData.name,
-        email: formData.email,
-        password: formData.password
-      })
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) throw new Error(data.message || 'Error occurred');
-
-    onSuccess(data);
-  } catch (err: any) {
-    alert(err.message);
-  } finally {
-    setIsLoading(false);
-  }
-};
+  };
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className={`bg-gray-800 border border-cyan-500/20 rounded-2xl ${mode === 'signup' ? 'p-4 max-w-sm' : 'p-8 max-w-md'} w-full relative`}>
+    <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+      <div className={`bg-card border border-border ${mode === 'signup' ? 'p-4 max-w-sm' : 'p-8 max-w-md'} w-full relative`}>
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors z-10"
@@ -72,10 +88,8 @@ const AuthModal = ({ mode, onClose, onSuccess, onSwitchMode }: AuthModalProps) =
         </button>
 
         <div className="text-center mb-8 mt-2">
-          <h2 className="text-3xl font-bold mb-2">
-            <span className="bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
-              {mode === 'login' ? 'Welcome Back' : 'Join FIT-LEE'}
-            </span>
+          <h2 className="display-lg text-4xl text-foreground mb-2">
+            {mode === 'login' ? 'Welcome Back' : 'Join FIT-LEE'}
           </h2>
           <p className="text-gray-400">
             {mode === 'login'
@@ -85,6 +99,13 @@ const AuthModal = ({ mode, onClose, onSuccess, onSwitchMode }: AuthModalProps) =
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
+          {error && (
+            <div className="flex items-start space-x-2 p-3 rounded-lg bg-red-500/10 border border-red-500/40 text-red-400 text-sm">
+              <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
           {mode === 'signup' && (
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">Full Name</label>
@@ -94,7 +115,7 @@ const AuthModal = ({ mode, onClose, onSuccess, onSwitchMode }: AuthModalProps) =
                   type="text"
                   value={formData.name}
                   onChange={(e) => handleInputChange('name', e.target.value)}
-                  className="w-full bg-gray-700 border border-gray-600 rounded-lg pl-12 pr-4 py-3 text-gray-200 placeholder-gray-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+                  className="w-full bg-gray-700 border border-gray-600 rounded-lg pl-12 pr-4 py-3 text-gray-200 placeholder-gray-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   placeholder="Enter your full name"
                   required
                 />
@@ -110,7 +131,7 @@ const AuthModal = ({ mode, onClose, onSuccess, onSwitchMode }: AuthModalProps) =
                 type="email"
                 value={formData.email}
                 onChange={(e) => handleInputChange('email', e.target.value)}
-                className="w-full bg-gray-700 border border-gray-600 rounded-lg pl-12 pr-4 py-3 text-gray-200 placeholder-gray-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+                className="w-full bg-gray-700 border border-gray-600 rounded-lg pl-12 pr-4 py-3 text-gray-200 placeholder-gray-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 placeholder="Enter your email"
                 required
               />
@@ -125,7 +146,7 @@ const AuthModal = ({ mode, onClose, onSuccess, onSwitchMode }: AuthModalProps) =
                 type={showPassword ? 'text' : 'password'}
                 value={formData.password}
                 onChange={(e) => handleInputChange('password', e.target.value)}
-                className="w-full bg-gray-700 border border-gray-600 rounded-lg pl-12 pr-12 py-3 text-gray-200 placeholder-gray-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+                className="w-full bg-gray-700 border border-gray-600 rounded-lg pl-12 pr-12 py-3 text-gray-200 placeholder-gray-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 placeholder="Enter your password"
                 required
                 minLength={6}
@@ -149,7 +170,7 @@ const AuthModal = ({ mode, onClose, onSuccess, onSwitchMode }: AuthModalProps) =
                   type={showPassword ? 'text' : 'password'}
                   value={formData.confirmPassword}
                   onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
-                  className="w-full bg-gray-700 border border-gray-600 rounded-lg pl-12 pr-4 py-3 text-gray-200 placeholder-gray-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+                  className="w-full bg-gray-700 border border-gray-600 rounded-lg pl-12 pr-4 py-3 text-gray-200 placeholder-gray-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   placeholder="Confirm your password"
                   required
                   minLength={6}
@@ -161,7 +182,7 @@ const AuthModal = ({ mode, onClose, onSuccess, onSwitchMode }: AuthModalProps) =
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-4 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-lg font-semibold transition-all duration-300 hover:from-cyan-400 hover:to-purple-500 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-cyan-500/25"
+            className="w-full py-4 bg-primary text-primary-foreground rounded-lg font-bold uppercase tracking-wide transition-colors duration-200 hover:bg-primary-glow disabled:opacity-50 disabled:cursor-not-allowed shadow-primary"
           >
             {isLoading ? (
               <div className="flex items-center justify-center space-x-2">
@@ -179,7 +200,7 @@ const AuthModal = ({ mode, onClose, onSuccess, onSwitchMode }: AuthModalProps) =
             {mode === 'login' ? "Don't have an account? " : "Already have an account? "}
             <button
               onClick={() => onSwitchMode(mode === 'login' ? 'signup' : 'login')}
-              className="text-cyan-400 hover:text-cyan-300 font-semibold transition-colors"
+              className="text-primary hover:text-primary-glow font-semibold transition-colors"
             >
               {mode === 'login' ? 'Sign Up' : 'Sign In'}
             </button>

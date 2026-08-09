@@ -1,5 +1,16 @@
 import React from 'react';
-import { ArrowRight, Zap, Trophy, Brain, Github, Twitter, Linkedin } from 'lucide-react';
+import { Zap, Trophy, Brain, ArrowRight, Dumbbell, Gem, Flame, Shield, Users, Activity } from 'lucide-react';
+import { TextReveal } from './ui/TextReveal';
+import { WordRotate } from './ui/WordRotate';
+import { BlurFade } from './ui/BlurFade';
+import { Stagger, StaggerItem } from './ui/Stagger';
+import { NumberTicker } from './ui/NumberTicker';
+import { Marquee } from './ui/Marquee';
+import { MagneticButton } from './ui/MagneticButton';
+import { ScrambleText } from './ui/ScrambleText';
+import { TiltCard } from './ui/TiltCard';
+import { Typewriter } from './ui/Typewriter';
+import { StreakFlame } from './ui/StreakFlame';
 
 const HomePage = () => {
   const features = [
@@ -20,202 +31,218 @@ const HomePage = () => {
     }
   ];
 
-  const developers = [
-    {
-      name: 'Harsha Varthan K S',
-      role: 'Full Stack Developer',
-      bio: 'Passionate about AI and blockchain technology',
-      avatar: '',
-      social: {
-        github: '#',
-        twitter: '#',
-        linkedin: '#'
-      }
-    },
-    {
-      name: 'Dharshan Kumar K',
-      role: 'AI/ML Engineer',
-      bio: 'Fitness enthusiast building the future of AI coaching',
-      avatar: '',
-      social: {
-        github: '#',
-        twitter: '#',
-        linkedin: '#'
-      }
-    },
-    {
-      name: 'Shiva Sanjay N D',
-      role: 'Full Stack Developer',
-      bio: 'Passionate about AI and blockchain technology',
-      avatar: '',
-      social: {
-        github: '#',
-        twitter: '#',
-        linkedin: '#'
-      }
-    },
-    {
-      name: 'Santhosh S',
-      role: 'AI/ML Engineer',
-      bio: 'Fitness enthusiast building the future of AI coaching',
-      avatar: '',
-      social: {
-        github: '#',
-        twitter: '#',
-        linkedin: '#'
-      }
-    }
+  const stats = [
+    { label: 'Athletes', value: 10000, suffix: '+', icon: Users },
+    { label: 'Workouts Completed', value: 1000000, suffix: '+', icon: Dumbbell },
+    { label: 'NFT Rewards Earned', value: 50000, suffix: '+', icon: Gem },
+    { label: 'Avg. Consistency', value: 94, suffix: '%', icon: Activity }
+  ];
+
+  const marqueeItems = [
+    { icon: Brain, text: 'AI GUIDANCE' },
+    { icon: Trophy, text: 'NFT REWARDS' },
+    { icon: Zap, text: 'GAMIFIED PROGRESS' },
+    { icon: Flame, text: 'REAL-TIME COACHING' },
+    { icon: Shield, text: 'PERFECT FORM TRACKING' },
+    { icon: Dumbbell, text: 'ELITE WORKOUT PLANS' }
+  ];
+
+  const motivationQuotes = [
+    'THE BODY ACHIEVES WHAT THE MIND BELIEVES.',
+    'DISCOMFORT IS THE CURRENCY OF GREATNESS.',
+    'STRENGTH ISN\'T GIVEN. IT\'S EARNED. SET AFTER SET.',
+    'ONE MORE REP. THEN ONE MORE. THEN ONE MORE.',
+    'THE PAIN YOU FEEL TODAY IS THE POWER YOU FEEL TOMORROW.'
   ];
 
   return (
     <div className="min-h-screen">
-      
-      <section className="relative overflow-hidden bg-gradient-to-b from-gray-900 via-gray-900 to-black">
-        <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 to-purple-500/10"></div>
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32">
-          <div className="text-center">
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6">
-              <span className="bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 bg-clip-text text-transparent">
-                FIT-LEE
-              </span>
-            </h1>
-            <p className="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto leading-relaxed">
-              Revolutionizing fitness with AI-driven guidance, gamified progress tracking, and NFT rewards.
-              Your legendary fitness journey starts here.
-            </p>
-            
+      {/* Hero — bold block, no gradients or glow blobs */}
+      <section className="bg-background border-b-2 border-primary">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
+          <div className="max-w-4xl">
+            <BlurFade delay={0}>
+              <p className="inline-block bg-primary text-primary-foreground font-bold uppercase tracking-widest text-sm px-3 py-1 mb-6">
+                <ScrambleText text="AI-Driven Fitness" />
+              </p>
+            </BlurFade>
+            <TextReveal
+              as="h1"
+              text="FIT-LEE"
+              className="display-lg text-6xl md:text-8xl text-foreground mb-4"
+            />
+            <BlurFade delay={0.15}>
+              <div className="display-lg text-3xl md:text-5xl text-primary mb-6 h-14 md:h-20">
+                <WordRotate words={['TRAIN HARDER', 'RECOVER SMARTER', 'LEVEL UP FASTER', 'EARN REWARDS']} />
+              </div>
+            </BlurFade>
+            <BlurFade delay={0.25}>
+              <p className="text-xl md:text-2xl text-gray-300 mb-10 max-w-2xl leading-relaxed">
+                Revolutionizing fitness with AI-driven guidance, gamified progress tracking, and NFT rewards.
+                Your legendary fitness journey starts here.
+              </p>
+            </BlurFade>
+            <BlurFade delay={0.35}>
+              <div className="flex flex-wrap gap-4">
+                <MagneticButton className="px-8 py-4 bg-primary text-primary-foreground font-bold uppercase tracking-wider rounded hover:bg-primary-glow transition-colors duration-150 shadow-primary">
+                  Start Training
+                </MagneticButton>
+                <MagneticButton className="px-8 py-4 bg-card border-2 border-border text-foreground font-bold uppercase tracking-wider rounded hover:border-primary hover:text-primary transition-colors duration-150">
+                  Explore Features
+                </MagneticButton>
+              </div>
+            </BlurFade>
           </div>
         </div>
-        
-        <div className="absolute top-20 left-10 w-20 h-20 bg-cyan-500/20 rounded-full blur-xl animate-pulse"></div>
-        <div className="absolute bottom-20 right-10 w-32 h-32 bg-purple-500/20 rounded-full blur-xl animate-pulse delay-1000"></div>
-        <div className="absolute top-1/2 left-1/2 w-16 h-16 bg-pink-500/20 rounded-full blur-xl animate-pulse delay-500"></div>
       </section>
 
-      <section className="py-20 bg-black/50">
+      {/* Marquee strip — constant linear motion (magicui marquee) */}
+      <section className="bg-card border-b border-border overflow-hidden">
+        <Marquee duration={30} pauseOnHover>
+          {marqueeItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <span key={item.text} className="flex items-center gap-3 px-4 text-lg md:text-xl font-semibold uppercase tracking-wider text-foreground">
+                <Icon className="w-5 h-5 text-primary" />
+                {item.text}
+              </span>
+            );
+          })}
+        </Marquee>
+      </section>
+
+      {/* Stats band — animated counters (magicui number-ticker) */}
+      <section className="py-16 border-b-2 border-primary">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Stagger className="grid grid-cols-2 lg:grid-cols-4 gap-8" stagger={0.08}>
+            {stats.map((stat) => {
+              const Icon = stat.icon;
+              return (
+                <StaggerItem key={stat.label} className="text-center">
+                  <div className="w-12 h-12 bg-primary flex items-center justify-center mx-auto mb-4">
+                    <Icon className="w-6 h-6 text-primary-foreground" />
+                  </div>
+                  <div className="text-3xl md:text-5xl font-bold text-foreground">
+                    <NumberTicker value={stat.value} />{stat.suffix}
+                  </div>
+                  <div className="text-sm text-muted-foreground uppercase tracking-wide mt-1">{stat.label}</div>
+                </StaggerItem>
+              );
+            })}
+          </Stagger>
+        </div>
+      </section>
+
+      {/* Features — tilt cards with color-shift hover (react-bits tilt) */}
+      <section className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">
-              <span className="bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
-                Revolutionary Features
-              </span>
-            </h2>
-            <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-              Combining cutting-edge AI technology with blockchain rewards to create the ultimate fitness experience.
-            </p>
+            <TextReveal
+              as="h2"
+              text="Revolutionary Features"
+              className="display-lg text-4xl md:text-6xl text-foreground mb-4"
+            />
+            <BlurFade delay={0.2}>
+              <p className="text-xl text-gray-400 max-w-2xl mx-auto">
+                Combining cutting-edge AI technology with blockchain rewards to create the ultimate fitness experience.
+              </p>
+            </BlurFade>
           </div>
-          
-          <div className="grid md:grid-cols-3 gap-8">
+
+          <Stagger className="grid md:grid-cols-3 gap-8" stagger={0.09}>
             {features.map((feature, index) => {
               const Icon = feature.icon;
               return (
-                <div
-                  key={index}
-                  className="group p-8 bg-gray-800/50 backdrop-blur-sm border border-cyan-500/20 rounded-2xl hover:border-cyan-400/40 transition-all duration-300 hover:transform hover:scale-105"
-                >
-                  <div className="w-12 h-12 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-lg flex items-center justify-center mb-6 group-hover:shadow-lg group-hover:shadow-cyan-500/25 transition-all duration-300">
-                    <Icon className="w-6 h-6 text-white" />
-                  </div>
-                  <h3 className="text-xl font-semibold mb-4 text-cyan-400">{feature.title}</h3>
-                  <p className="text-gray-400 leading-relaxed">{feature.description}</p>
-                </div>
+                <StaggerItem key={index} className="h-full">
+                  <TiltCard className="h-full" maxTilt={8}>
+                    <div className="group h-full p-8 bg-card border-2 border-border hover:border-primary transition-colors duration-200">
+                      <div className="w-12 h-12 bg-primary flex items-center justify-center mb-6">
+                        <Icon className="w-6 h-6 text-primary-foreground" />
+                      </div>
+                      <h3 className="text-2xl mb-4 text-foreground group-hover:text-primary transition-colors duration-200">
+                        {feature.title}
+                      </h3>
+                      <p className="text-gray-400 leading-relaxed">{feature.description}</p>
+                    </div>
+                  </TiltCard>
+                </StaggerItem>
               );
             })}
-          </div>
+          </Stagger>
         </div>
       </section>
 
-      <section className="py-20 bg-gradient-to-b from-black/50 to-gray-900">
+      {/* Motivation strip — typewriter quotes + living flame */}
+      <section className="py-20 bg-card border-y border-border">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <BlurFade>
+            <div className="flex items-center justify-center gap-3 mb-8">
+              <StreakFlame value={21} size={44} />
+              <h2 className="display-lg text-3xl md:text-4xl text-foreground">Stay Locked In</h2>
+              <StreakFlame value={21} size={44} />
+            </div>
+            <div className="display-lg text-2xl md:text-4xl text-primary h-20 md:h-28 flex items-center justify-center">
+              <Typewriter
+                phrases={motivationQuotes}
+                typingSpeed={48}
+                deletingSpeed={20}
+                pauseTime={2200}
+                startDelay={500}
+              />
+            </div>
+            <p className="text-gray-400 mt-8 text-lg max-w-2xl mx-auto">
+              Every session compounds. Every rep counts. FIT-LEE keeps the fire burning so you never miss a day.
+            </p>
+          </BlurFade>
+        </div>
+      </section>
+
+      {/* Vision */}
+      <section className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-6">
-              <span className="bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent">
-                Our Vision
-              </span>
-            </h2>
+            <TextReveal
+              as="h2"
+              text="Our Vision"
+              className="display-lg text-4xl md:text-6xl text-foreground mb-6"
+            />
             <div className="max-w-4xl mx-auto">
-              <p className="text-xl text-gray-300 mb-8 leading-relaxed">
-                FIT-LEE represents the future of fitness technology. We're building an open-source platform that 
-                democratizes access to personalized fitness guidance while rewarding dedication through blockchain technology.
-              </p>
-              <p className="text-lg text-gray-400 leading-relaxed">
-                Our AI-powered ecosystem learns from real fitness data to provide authentic, effective guidance. 
-                Combined with our NFT reward system, we're creating a sustainable motivation framework that 
-                turns fitness achievements into valuable digital assets.
-              </p>
+              <BlurFade delay={0.15}>
+                <p className="text-xl text-gray-300 mb-8 leading-relaxed">
+                  FIT-LEE represents the future of fitness technology. We're building an open-source platform that
+                  democratizes access to personalized fitness guidance while rewarding dedication through blockchain technology.
+                </p>
+              </BlurFade>
+              <BlurFade delay={0.3}>
+                <p className="text-lg text-gray-400 leading-relaxed">
+                  Our AI-powered ecosystem learns from real fitness data to provide authentic, effective guidance.
+                  Combined with our NFT reward system, we're creating a sustainable motivation framework that
+                  turns fitness achievements into valuable digital assets.
+                </p>
+              </BlurFade>
             </div>
           </div>
         </div>
       </section>
 
-      {/* <section className="py-20 bg-gray-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">
-              <span className="bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
-                Meet the Creators
-              </span>
-            </h2>
-            <p className="text-xl text-gray-400">
-              The passionate team behind FIT-LEE's revolutionary platform
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            {developers.map((dev, index) => (
-              <div
-                key={index}
-                className="group p-8 bg-gray-800/50 backdrop-blur-sm border border-purple-500/20 rounded-2xl hover:border-purple-400/40 transition-all duration-300 hover:transform hover:scale-105"
-              >
-                <div className="flex items-center space-x-4 mb-6">
-                  <img
-                    src={dev.avatar}
-                    alt={dev.name}
-                    className="w-16 h-16 rounded-full object-cover border-2 border-purple-500/50"
-                  />
-                  <div>
-                    <h3 className="text-xl font-semibold text-purple-400">{dev.name}</h3>
-                    <p className="text-gray-400">{dev.role}</p>
-                  </div>
-                </div>
-                <p className="text-gray-300 mb-6 leading-relaxed">{dev.bio}</p>
-                <div className="flex space-x-4">
-                  <a
-                    href={dev.social.github}
-                    className="p-2 bg-gray-700/50 rounded-lg hover:bg-purple-500/20 transition-colors"
-                  >
-                    <Github className="w-5 h-5 text-gray-400 hover:text-purple-400" />
-                  </a>
-                  <a
-                    href={dev.social.twitter}
-                    className="p-2 bg-gray-700/50 rounded-lg hover:bg-purple-500/20 transition-colors"
-                  >
-                    <Twitter className="w-5 h-5 text-gray-400 hover:text-purple-400" />
-                  </a>
-                  <a
-                    href={dev.social.linkedin}
-                    className="p-2 bg-gray-700/50 rounded-lg hover:bg-purple-500/20 transition-colors"
-                  >
-                    <Linkedin className="w-5 h-5 text-gray-400 hover:text-purple-400" />
-                  </a>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section> */}
-
-      <section className="py-20 bg-gradient-to-r from-cyan-500/10 to-purple-500/10">
+      {/* CTA */}
+      <section className="py-20">
         <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl md:text-4xl font-bold mb-6">
-            <span className="bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
+          <BlurFade>
+            <h2 className="display-lg text-4xl md:text-6xl text-foreground mb-6">
               Ready to Transform Your Fitness Journey?
-            </span>
-          </h2>
-          <p className="text-xl text-gray-300 mb-8">
-            Join the revolution and start earning NFT rewards for your dedication today.
-          </p>
-          
+            </h2>
+            <p className="text-xl text-gray-300 mb-8">
+              Join the revolution and start earning NFT rewards for your dedication today.
+            </p>
+            <MagneticButton
+              strength={18}
+              className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-primary-foreground font-bold uppercase tracking-wider rounded hover:bg-primary-glow transition-colors duration-150 shadow-primary"
+            >
+              Get Started
+              <ArrowRight className="w-5 h-5" />
+            </MagneticButton>
+          </BlurFade>
         </div>
       </section>
     </div>
