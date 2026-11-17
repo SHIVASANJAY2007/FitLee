@@ -1,0 +1,14 @@
+# Environment variables
+.env
+.env.*
+*.env
+
+# Dependencies
+node_modules/
+
+# Vite
+.vite/
+
+# Logs
+*.log
+npm-debug.log*
