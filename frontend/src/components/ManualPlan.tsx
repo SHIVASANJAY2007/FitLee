@@ -1,10 +1,92 @@
 import React, { useState } from 'react';
 import { Target, Dumbbell, Home, Calendar, ChefHat, Download } from 'lucide-react';
 import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
+
+// A mapping of exercise names to placeholder GIF URLs.
+const exerciseGifs: Record<string, string> = {
+  'Bench Press': 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Barbell-Bench-Press.gif',
+  'Incline Dumbbell Press': 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Incline-Dumbbell-Press.gif',
+  'Tricep Dips': 'https://fitnessprogramer.com/wp-content/uploads/2021/04/Triceps-dips-on-floors.gif',
+  'Close-Grip Bench Press': 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Close-Grip-Bench-Press.gif',
+  'Deadlifts': 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Barbell-Deadlift.gif',
+  'Pull-ups': 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Pull-up.gif',
+  'Barbell Rows': 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Barbell-Bent-Over-Row.gif',
+  'Bicep Curls': 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Curl.gif',
+  'Squats': 'https://fitnessprogramer.com/wp-content/uploads/2022/02/Squat-Tuck-Jump.gif',
+  'Romanian Deadlifts': 'https://gymvisual.com/img/p/2/8/5/3/2/28532.gif',
+  'Leg Press': 'https://fitnessprogramer.com/wp-content/uploads/2015/11/Leg-Press.gif',
+  'Calf Raises': 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Calf-Raise.gif',
+  'Overhead Press': 'https://fitnessprogramer.com/wp-content/uploads/2021/07/Barbell-Standing-Military-Press.gif',
+  'Lateral Raises': 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Lateral-Raise.gif',
+  'Rear Delt Flyes': 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Rear-Delt-Machine-Flys.gif',
+  'Plank': 'https://fitnessprogramer.com/wp-content/uploads/2021/02/plank.gif',
+  'Push-ups': 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Diamond-Push-up.gif',
+  'Pike Push-ups': 'https://fitnessprogramer.com/wp-content/uploads/2021/06/Pike-Push-up.gif',
+  'Plank to Push-up': 'https://www.inspireusafoundation.org/file/2022/11/body-saw-plank.gif',
+  'Bodyweight Squats': 'https://www.inspireusafoundation.org/file/2021/06/bodyweight-squat-2.gif',
+  'Lunges': 'https://fitnessprogramer.com/wp-content/uploads/2023/07/bodyweight-lunges.gif',
+  'Single-leg Glute Bridges': 'https://gymvisual.com/img/p/2/0/3/2/1/20321.gif',
+  'Burpees': 'https://www.inspireusafoundation.org/file/2022/01/burpee-movement.gif',
+  'Mountain Climbers': 'https://gymvisual.com/img/p/1/0/6/4/0/10640.gif',
+  'Jump Squats': 'https://fitnessprogramer.com/wp-content/uploads/2022/02/Squat-Tuck-Jump.gif',
+  'Russian Twists': 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Russian-Twist.gif',
+  'Leg Raises': 'https://www.inspireusafoundation.org/file/2021/10/supine-leg-raises.gif',
+};
+
+// Helper function to get the base exercise name from the full string
+const getBaseExerciseName = (exerciseString: string): string => {
+  if (exerciseString.includes('Bench Press')) return 'Bench Press';
+  if (exerciseString.includes('Incline Dumbbell Press')) return 'Incline Dumbbell Press';
+  if (exerciseString.includes('Tricep Dips')) return 'Tricep Dips';
+  if (exerciseString.includes('Close-Grip Bench Press')) return 'Close-Grip Bench Press';
+  if (exerciseString.includes('Deadlifts')) return 'Deadlifts';
+  if (exerciseString.includes('Pull-ups')) return 'Pull-ups';
+  if (exerciseString.includes('Barbell Rows')) return 'Barbell Rows';
+  if (exerciseString.includes('Bicep Curls')) return 'Bicep Curls';
+  if (exerciseString.includes('Squats')) return 'Squats';
+  if (exerciseString.includes('Romanian Deadlifts')) return 'Romanian Deadlifts';
+  if (exerciseString.includes('Leg Press')) return 'Leg Press';
+  if (exerciseString.includes('Calf Raises')) return 'Calf Raises';
+  if (exerciseString.includes('Overhead Press')) return 'Overhead Press';
+  if (exerciseString.includes('Lateral Raises')) return 'Lateral Raises';
+  if (exerciseString.includes('Rear Delt Flyes')) return 'Rear Delt Flyes';
+  if (exerciseString.includes('Plank')) return 'Plank';
+  if (exerciseString.includes('Push-ups')) return 'Push-ups';
+  if (exerciseString.includes('Pike Push-ups')) return 'Pike Push-ups';
+  if (exerciseString.includes('Plank to Push-up')) return 'Plank to Push-up';
+  if (exerciseString.includes('Bodyweight Squats')) return 'Bodyweight Squats';
+  if (exerciseString.includes('Lunges')) return 'Lunges';
+  if (exerciseString.includes('Single-leg Glute Bridges')) return 'Single-leg Glute Bridges';
+  if (exerciseString.includes('Burpees')) return 'Burpees';
+  if (exerciseString.includes('Mountain Climbers')) return 'Mountain Climbers';
+  if (exerciseString.includes('Jump Squats')) return 'Jump Squats';
+  if (exerciseString.includes('Russian Twists')) return 'Russian Twists';
+  if (exerciseString.includes('Leg Raises')) return 'Leg Raises';
+  return '';
+};
+
+interface Exercise {
+  name: string;
+  gifUrl: string;
+}
+
+interface WorkoutDay {
+  day: string;
+  focus: string;
+  exercises: Exercise[];
+}
+
+interface FormData {
+  goal: string;
+  equipment: string;
+  experience: string;
+  workoutDays: string;
+  dietPreference: string;
+  restrictions: string;
+}
 
 const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<FormData>({
     goal: '',
     equipment: '',
     experience: '',
@@ -40,7 +122,7 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
     }, 2000);
   };
 
-  const generateWorkoutPlan = (data: any) => {
+  const generateWorkoutPlan = (data: FormData): WorkoutDay[] => {
     const plans = {
       bulking: {
         gym: {
@@ -85,43 +167,127 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
     const goal = data.goal as keyof typeof plans;
     const equipment = data.equipment as keyof typeof plans[typeof goal];
     const experience = data.experience as keyof typeof plans[typeof goal][typeof equipment];
+    const numDays = parseInt(data.workoutDays, 10);
+    const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-    return plans[goal]?.[equipment]?.[experience] || plans.bulking.gym.beginner;
+    const fullPlan = plans[goal]?.[equipment]?.[experience] || plans.bulking.gym.beginner;
+
+    const slicedPlan: WorkoutDay[] = [];
+    for (let i = 0; i < numDays; i++) {
+      const dayData = fullPlan[i % fullPlan.length];
+      const exercisesWithGifs = dayData.exercises.map(exerciseString => {
+        const baseName = getBaseExerciseName(exerciseString);
+        return {
+          name: exerciseString,
+          gifUrl: exerciseGifs[baseName] || ''
+        };
+      });
+      slicedPlan.push({
+        ...dayData,
+        day: daysOfWeek[i],
+        exercises: exercisesWithGifs,
+      });
+    }
+
+    return slicedPlan;
   };
 
-  const generateDietPlan = (data: any) => {
-    const basePlans = {
+  const generateDietPlan = (data: FormData) => {
+    const allDietPlans = {
       bulking: {
-        calories: '2800-3200',
-        protein: '150-180g',
-        carbs: '350-400g',
-        fats: '100-120g',
-        meals: [
-          { name: 'Breakfast', foods: ['Oatmeal with banana and protein powder', 'Greek yogurt with berries', 'Whole grain toast'] },
-          { name: 'Lunch', foods: ['Grilled chicken breast', 'Brown rice', 'Mixed vegetables', 'Avocado'] },
-          { name: 'Pre-Workout', foods: ['Banana', 'Almonds'] },
-          { name: 'Post-Workout', foods: ['Protein shake', 'Sweet potato'] },
-          { name: 'Dinner', foods: ['Salmon fillet', 'Quinoa', 'Steamed broccoli', 'Olive oil'] },
-          { name: 'Evening Snack', foods: ['Cottage cheese', 'Nuts'] }
-        ]
+        'non-vegetarian': {
+          calories: '2800-3200',
+          protein: '150-180g',
+          carbs: '350-400g',
+          fats: '100-120g',
+          meals: [
+            { name: 'Breakfast', foods: ['Scrambled eggs with chicken', 'Omelet with turkey slices', 'Smoked salmon with boiled eggs'] },
+            { name: 'Lunch', foods: ['Grilled chicken breast', 'Mutton curry', 'Fish fillet', 'Prawns stir-fry'] },
+            { name: 'Pre-Workout', foods: ['Boiled eggs', 'Chicken soup'] },
+            { name: 'Post-Workout', foods: ['Grilled chicken breast', 'Egg whites', 'Tuna fish'] },
+            { name: 'Dinner', foods: ['Grilled fish', 'Roast chicken', 'Mutton kebab'] },
+            { name: 'Evening Snack', foods: ['Boiled eggs', 'Chicken sausages', 'Turkey slices'] }
+          ]
+        },
+        vegetarian: {
+          calories: '2800-3200',
+          protein: '150-180g',
+          carbs: '350-400g',
+          fats: '100-120g',
+          meals: [
+            { name: 'Breakfast', foods: ['Oatmeal with plant-based protein powder', 'Greek yogurt with berries', 'Tofu scramble'] },
+            { name: 'Lunch', foods: ['Lentil soup', 'Brown rice', 'Mixed vegetables', 'Avocado'] },
+            { name: 'Pre-Workout', foods: ['Banana', 'Almonds'] },
+            { name: 'Post-Workout', foods: ['Protein shake', 'Sweet potato'] },
+            { name: 'Dinner', foods: ['Black bean burgers', 'Quinoa', 'Steamed broccoli', 'Olive oil'] },
+            { name: 'Evening Snack', foods: ['Cottage cheese', 'Nuts'] }
+          ]
+        },
+        ketogenic: {
+          calories: '2500-2800',
+          protein: '130-150g',
+          carbs: '50g or less',
+          fats: '180-200g',
+          meals: [
+            { name: 'Breakfast', foods: ['Paneer (cottage cheese) cooked in ghee or butter', 'Unsweetened Greek yogurt with chia seeds', 'Half an avocado with olive oil'] },
+            { name: 'Lunch', foods: ['Palak paneer (spinach + paneer in butter)', 'Zucchini noodles with cheese', 'Cauliflower rice cooked in ghee/olive oil'] },
+            { name: 'Pre-Workout Snack', foods: ['A handful of almonds or walnut', 'Coconut chips'] },
+            { name: 'Post-Workout Snack', foods: ['Plant-based protein shake', 'Grilled paneer with butter'] },
+            { name: 'Dinner', foods: ['Mushrooms stuffed with cheese', 'Broccoli and cauliflower in cream sauce', 'Eggplant fried in olive oil'] },
+            { name: 'Evening Snack', foods: ['Cheese cubes', 'A few olives', 'Flaxseed crackers with cream cheese'] }
+          ]
+        }
       },
       cutting: {
-        calories: '1800-2200',
-        protein: '140-160g',
-        carbs: '150-200g',
-        fats: '60-80g',
-        meals: [
-          { name: 'Breakfast', foods: ['Egg whites with spinach', 'Berries', 'Green tea'] },
-          { name: 'Lunch', foods: ['Lean turkey', 'Large salad', 'Olive oil dressing'] },
-          { name: 'Pre-Workout', foods: ['Apple', 'Black coffee'] },
-          { name: 'Post-Workout', foods: ['Protein shake', 'Small banana'] },
-          { name: 'Dinner', foods: ['White fish', 'Asparagus', 'Small portion sweet potato'] },
-          { name: 'Evening Snack', foods: ['Greek yogurt (plain)'] }
-        ]
+        'non-vegetarian': {
+          calories: '1800-2200',
+          protein: '140-160g',
+          carbs: '150-200g',
+          fats: '60-80g',
+          meals: [
+            { name: 'Breakfast', foods: ['Egg whites with spinach', 'Berries', 'Green tea'] },
+            { name: 'Lunch', foods: ['Lean turkey', 'Large salad', 'Olive oil dressing'] },
+            { name: 'Pre-Workout', foods: ['Apple', 'Black coffee'] },
+            { name: 'Post-Workout', foods: ['Protein shake', 'Small banana'] },
+            { name: 'Dinner', foods: ['White fish', 'Asparagus', 'Small portion sweet potato'] },
+            { name: 'Evening Snack', foods: ['Greek yogurt (plain)'] }
+          ]
+        },
+        vegetarian: {
+          calories: '1800-2200',
+          protein: '140-160g',
+          carbs: '150-200g',
+          fats: '60-80g',
+          meals: [
+            { name: 'Breakfast', foods: ['Egg whites with spinach', 'Berries', 'Green tea'] },
+            { name: 'Lunch', foods: ['Large salad with chickpeas and feta cheese'] },
+            { name: 'Pre-Workout', foods: ['Apple', 'Black coffee'] },
+            { name: 'Post-Workout', foods: ['Protein shake', 'Small banana'] },
+            { name: 'Dinner', foods: ['Baked tofu or tempeh', 'Asparagus', 'Small portion sweet potato'] },
+            { name: 'Evening Snack', foods: ['Greek yogurt (plain)'] }
+          ]
+        },
+        ketogenic: {
+          calories: '1500-1800',
+          protein: '110-130g',
+          carbs: '40g or less',
+          fats: '100-120g',
+          meals: [
+            { name: 'Breakfast', foods: ['Scrambled eggs with cheese and spinach', 'Avocado with sea salt'] },
+            { name: 'Lunch', foods: ['Salad with grilled chicken, bacon, and avocado', 'Olive oil vinaigrette'] },
+            { name: 'Pre-Workout Snack', foods: ['Cheese stick', 'A few nuts'] },
+            { name: 'Post-Workout Snack', foods: ['Keto protein shake', 'Hard-boiled egg'] },
+            { name: 'Dinner', foods: ['Salmon with asparagus and butter', 'Broccoli roasted with cheese'] },
+            { name: 'Evening Snack', foods: ['Olives', 'Pork rinds'] }
+          ]
+        }
       }
     };
 
-    return basePlans[data.goal as keyof typeof basePlans] || basePlans.bulking;
+    const selectedPlan = allDietPlans[data.goal as keyof typeof allDietPlans]?.[data.dietPreference as keyof typeof allDietPlans.bulking];
+    
+    // Fallback to a default plan if a specific plan is not found
+    return selectedPlan || allDietPlans.bulking['non-vegetarian'];
   };
 
   const downloadPDF = async () => {
@@ -157,7 +323,7 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
       pdf.text('Workout Plan', 20, yPosition);
       yPosition += 10;
       
-      generatedPlan.workout.forEach((day: any, index: number) => {
+      generatedPlan.workout.forEach((day: WorkoutDay, index: number) => {
         if (yPosition > pageHeight - 40) {
           pdf.addPage();
           yPosition = 20;
@@ -170,12 +336,12 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
         
         pdf.setFontSize(10);
         pdf.setTextColor(0, 0, 0);
-        day.exercises.forEach((exercise: string) => {
+        day.exercises.forEach((exercise: Exercise) => {
           if (yPosition > pageHeight - 20) {
             pdf.addPage();
             yPosition = 20;
           }
-          pdf.text(`• ${exercise}`, 25, yPosition);
+          pdf.text(`• ${exercise.name}`, 25, yPosition);
           yPosition += 5;
         });
         yPosition += 5;
@@ -293,11 +459,11 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold mb-4">
             <span className="bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
-              Manual Plan Generator
+              FIT-LEE AI Trainer
             </span>
           </h1>
           <p className="text-xl text-gray-400">
-            AI-powered personalized workout and nutrition plans
+            AI-powered personalized workout and nutrition plans with exercise demonstrations
           </p>
         </div>
 
@@ -395,10 +561,9 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
                   className="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-3 text-gray-200 focus:outline-none focus:border-cyan-400"
                 >
                   <option value="">Select Preference</option>
-                  <option value="omnivore">Omnivore</option>
+                  <option value="non-vegetarian">Non-Vegetarian</option>
                   <option value="vegetarian">Vegetarian</option>
-                  <option value="vegan">Vegan</option>
-                  <option value="keto">Ketogenic</option>
+                  <option value="ketogenic">Vegan</option>
                 </select>
               </div>
 
@@ -434,15 +599,27 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
                     <Dumbbell className="w-5 h-5 mr-2" />
                     Workout Plan
                   </h3>
-                  <div className="space-y-4">
-                    {generatedPlan.workout.map((day: any, index: number) => (
+                  <div className="space-y-4 max-h-96 overflow-y-auto">
+                    {generatedPlan.workout.map((day: WorkoutDay, index: number) => (
                       <div key={index} className="bg-gray-700/30 rounded-lg p-4">
-                        <h4 className="font-semibold text-gray-200 mb-2">{day.day} - {day.focus}</h4>
-                        <ul className="space-y-1">
-                          {day.exercises.map((exercise: string, exerciseIndex: number) => (
-                            <li key={exerciseIndex} className="text-sm text-gray-300">• {exercise}</li>
+                        <h4 className="font-semibold text-gray-200 mb-3">{day.day} - {day.focus}</h4>
+                        <div className="space-y-3">
+                          {day.exercises.map((exercise: Exercise, exerciseIndex: number) => (
+                            <div key={exerciseIndex} className="flex items-center justify-between">
+                              <span className="text-sm text-gray-300 flex-1">• {exercise.name}</span>
+                              {exercise.gifUrl && (
+                                <div className="ml-4 flex-shrink-0">
+                                  <img
+                                    src={exercise.gifUrl}
+                                    alt={`${exercise.name} demonstration`}
+                                    className="w-20 h-20 rounded-md border border-gray-600 object-cover"
+                                    loading="lazy"
+                                  />
+                                </div>
+                              )}
+                            </div>
                           ))}
-                        </ul>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -473,14 +650,14 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
                         <span className="text-gray-400">Fats:</span>
                         <span className="text-gray-200 ml-2">{generatedPlan.diet.fats}</span>
                       </div>
-                      <div>
+                      <div className="col-span-2">
                         <span className="text-gray-400">Water:</span>
                         <span className="text-gray-200 ml-2">3-4 Liters</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="space-y-3 max-h-64 overflow-y-auto">
                     {generatedPlan.diet.meals.map((meal: any, index: number) => (
                       <div key={index} className="bg-gray-700/30 rounded-lg p-3">
                         <h5 className="font-semibold text-gray-200 mb-1">{meal.name}</h5>
@@ -497,21 +674,18 @@ const ManualPlan = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
                 <div>
                   <h3 className="text-xl font-semibold mb-4 text-green-400 flex items-center">
                     <Target className="w-5 h-5 mr-2" />
-                    Instruction Plan
+                    Guidelines
                   </h3>
                   
-                  <div className="bg-gray-700/30 rounded-lg p-4 space-y-4">
-                    <div>
-                      <h4 className="font-semibold text-gray-200 mb-2">Workout Guidelines</h4>
-                      <ul className="space-y-2 text-sm text-gray-300">
-                        <li>• Warm up for 5-10 minutes before each workout</li>
-                        <li>• Rest 60-90 seconds between sets for muscle building</li>
-                        <li>• Rest 30-45 seconds between sets for fat loss</li>
-                        <li>• Focus on proper form over heavy weight</li>
-                        <li>• Cool down with 5-10 minutes of stretching</li>
-                        <li>• Track your workouts to monitor progress</li>
-                      </ul>
-                    </div>
+                  <div className="bg-gray-700/30 rounded-lg p-4">
+                    <ul className="space-y-2 text-sm text-gray-300">
+                      <li>• Warm up for 5-10 minutes before each workout</li>
+                      <li>• Rest 60-90 seconds between sets for muscle building</li>
+                      <li>• Rest 30-45 seconds between sets for fat loss</li>
+                      <li>• Focus on proper form over heavy weight</li>
+                      <li>• Cool down with 5-10 minutes of stretching</li>
+                      <li>• Track your workouts to monitor progress</li>
+                    </ul>
                   </div>
                 </div>
 

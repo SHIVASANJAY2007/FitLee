@@ -1,7 +1,11 @@
 import React from 'react';
+import MarketplacePage from "./MarketplacePage";
 import { ArrowRight, Zap, Trophy, Brain, Github, Twitter, Linkedin } from 'lucide-react';
+interface HomePageProps {
+  onStartJourney?: () => void;
+}
 
-const HomePage = () => {
+const HomePage: React.FC<HomePageProps> = ({ onStartJourney }) => {
   const features = [
     {
       icon: Brain,
@@ -27,9 +31,9 @@ const HomePage = () => {
       bio: 'Passionate about AI and blockchain technology',
       avatar: '',
       social: {
-        github: '#',
-        twitter: '#',
-        linkedin: '#'
+        github: 'https://github.com/harshavarthan', // Added GitHub link
+        twitter: 'https://twitter.com/harshavarthan', // Added Twitter link
+        linkedin: 'https://www.linkedin.com/in/harshavarthan' // Added LinkedIn link
       }
     },
     {
@@ -38,9 +42,9 @@ const HomePage = () => {
       bio: 'Fitness enthusiast building the future of AI coaching',
       avatar: '',
       social: {
-        github: '#',
-        twitter: '#',
-        linkedin: '#'
+        github: 'https://github.com/dharshankumar', // Added GitHub link
+        twitter: 'https://twitter.com/dharshankumar', // Added Twitter link
+        linkedin: 'https://www.linkedin.com/in/dharshankumar' // Added LinkedIn link
       }
     },
     {
@@ -49,20 +53,20 @@ const HomePage = () => {
       bio: 'Passionate about AI and blockchain technology',
       avatar: '',
       social: {
-        github: '#',
-        twitter: '#',
-        linkedin: '#'
+        github: 'https://github.com/shivasanjay', // Added GitHub link
+        twitter: 'https://twitter.com/shivasanjay', // Added Twitter link
+        linkedin: 'https://www.linkedin.com/in/shivasanjay' // Added LinkedIn link
       }
     },
     {
       name: 'Santhosh S',
       role: 'AI/ML Engineer',
       bio: 'Fitness enthusiast building the future of AI coaching',
-      avatar: '',
+      avatar: 'https://images.unsplash.com/photo-1603415526960-9bd7c12380a4?q=80&w=2940&auto=format&fit=crop', // Placeholder image
       social: {
-        github: '#',
-        twitter: '#',
-        linkedin: '#'
+        github: 'https://github.com/santhoshs', // Added GitHub link
+        twitter: 'https://twitter.com/santhoshs', // Added Twitter link
+        linkedin: 'https://www.linkedin.com/in/santhoshs' // Added LinkedIn link
       }
     }
   ];
@@ -83,7 +87,17 @@ const HomePage = () => {
               Revolutionizing fitness with AI-driven guidance, gamified progress tracking, and NFT rewards.
               Your legendary fitness journey starts here.
             </p>
-            
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+             <button
+  onClick={onStartJourney}
+  className="group px-8 py-4 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-lg font-semibold transition-all duration-300 hover:from-cyan-400 hover:to-purple-500 hover:scale-105 shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40"
+>
+  <span className="flex items-center space-x-2">
+    <span>Head to the market</span>
+    <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+  </span>
+</button>
+            </div>
           </div>
         </div>
         
@@ -180,20 +194,29 @@ const HomePage = () => {
                 </div>
                 <p className="text-gray-300 mb-6 leading-relaxed">{dev.bio}</p>
                 <div className="flex space-x-4">
+                  {/* GitHub link is now functional */}
                   <a
                     href={dev.social.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="p-2 bg-gray-700/50 rounded-lg hover:bg-purple-500/20 transition-colors"
                   >
                     <Github className="w-5 h-5 text-gray-400 hover:text-purple-400" />
                   </a>
+                  {/* Twitter link is now functional */}
                   <a
                     href={dev.social.twitter}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="p-2 bg-gray-700/50 rounded-lg hover:bg-purple-500/20 transition-colors"
                   >
                     <Twitter className="w-5 h-5 text-gray-400 hover:text-purple-400" />
                   </a>
+                  {/* LinkedIn link is now functional */}
                   <a
                     href={dev.social.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="p-2 bg-gray-700/50 rounded-lg hover:bg-purple-500/20 transition-colors"
                   >
                     <Linkedin className="w-5 h-5 text-gray-400 hover:text-purple-400" />
