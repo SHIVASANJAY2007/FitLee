@@ -7,6 +7,9 @@ node_modules/
 .env.*
 **/.env
 **/.env.*
+# ...but DO track the documented example
+!.env.example
+!**/.env.example
 
 # Build output
 dist/
